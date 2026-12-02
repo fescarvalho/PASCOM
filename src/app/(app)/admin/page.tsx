@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getResolvedFunctions } from '@/lib/functions';
 import { redirect } from 'next/navigation';
 import { AdminClient } from './AdminClient';
 
@@ -24,17 +25,7 @@ export default async function AdminPage() {
         .select('*')
         .order('full_name', { ascending: true });
 
-    const { data: functions } = await supabase
-        .from('functions')
-        .select('*')
-        .order('id', { ascending: true });
+    const sysFunctions = await getResolvedFunctions({ onlyActive: false });
 
-    const defaultFunctions: any[] = [
-        { id: 'live', label: 'Transmissão Ao Vivo', type: 'live', limit_padrao: 1, limit_solenidade: 2, is_active: true },
-        { id: 'fotos', label: 'Fotografia', type: 'fotos', limit_padrao: 1, limit_solenidade: 2, is_active: true },
-        { id: 'videos', label: 'Captação de Vídeo', type: 'videos', limit_padrao: 1, limit_solenidade: 2, is_active: true },
-        { id: 'stories', label: 'Cobertura Stories', type: 'stories', limit_padrao: 1, limit_solenidade: 1, is_active: true }
-    ];
-
-    return <AdminClient profiles={allMembers || []} sysFunctions={functions || defaultFunctions} />;
+    return <AdminClient profiles={allMembers || []} sysFunctions={sysFunctions} />;
 }

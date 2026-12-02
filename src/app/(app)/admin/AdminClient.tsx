@@ -866,13 +866,13 @@ export function AdminClient({ profiles, sysFunctions }: AdminClientProps) {
                 {/* Events Table */}
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px', tableLayout: 'fixed' }}>
                     <colgroup>
-                        <col style={{ width: '28%' }} />
+                        <col style={{ width: '24%' }} />
                         <col style={{ width: '7%' }} />
                         <col style={{ width: '6%' }} />
                         <col style={{ width: '7%' }} />
-                        <col style={{ width: '17%' }} />
-                        <col style={{ width: '17%' }} />
-                        <col style={{ width: '18%' }} />
+                        {sysFunctions.filter(f => f.is_active).map((f) => (
+                            <col key={f.id} style={{ width: `${Math.floor(56 / Math.max(sysFunctions.filter(fn => fn.is_active).length, 1))}%` }} />
+                        ))}
                     </colgroup>
                     <thead>
                         <tr style={{ background: '#111', color: '#fff' }}>
@@ -905,6 +905,11 @@ export function AdminClient({ profiles, sysFunctions }: AdminClientProps) {
                             const rowBg = index % 2 === 0 ? '#ffffff' : '#f5f7ff';
 
                             const memberCell = (assignments: Assignment[], limit: number) => {
+                                if (limit === 0 && assignments.length === 0) {
+                                    return (
+                                        <span style={{ color: '#ccc', fontSize: '10px', fontWeight: '700' }}>—</span>
+                                    );
+                                }
                                 if (assignments.length === 0) {
                                     return (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

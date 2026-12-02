@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { getResolvedFunctions } from '@/lib/functions';
 import type { FunctionType, EventType } from '@/types';
 import { revalidatePath } from 'next/cache';
 
@@ -49,12 +50,8 @@ export async function claimSlot(eventId: string, functionType: FunctionType) {
         return { error: 'Evento não encontrado.' };
     }
 
-    const { data: dbFunction } = await supabase
-        .from('functions')
-        .select('*')
-        .eq('id', functionType)
-        .eq('is_active', true)
-        .single();
+    const sysFunctions = await getResolvedFunctions({ onlyActive: true });
+    const dbFunction = sysFunctions.find((f) => f.id === functionType);
         
     if (!dbFunction) {
         return { error: 'Esta função está desativada ou não existe.' };

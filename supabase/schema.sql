@@ -38,11 +38,14 @@ CREATE TABLE IF NOT EXISTS public.functions (
 -- Inserção de dados iniciais exatos
 INSERT INTO public.functions (id, label, type, limit_padrao, limit_solenidade)
 VALUES 
-('live', 'Transmissão Ao Vivo', 'live', 1, 2),
+('live', 'Transmissão Ao Vivo', 'live', 2, 2),
 ('fotos', 'Fotografia', 'fotos', 1, 2),
 ('videos', 'Captação de Vídeo', 'videos', 1, 2),
-('stories', 'Cobertura Stories', 'stories', 1, 1)
-ON CONFLICT (id) DO NOTHING;
+('stories', 'Cobertura Stories', 'stories', 0, 1)
+ON CONFLICT (id) DO UPDATE SET
+    label = EXCLUDED.label,
+    limit_padrao = EXCLUDED.limit_padrao,
+    limit_solenidade = EXCLUDED.limit_solenidade;
 
 -- 4. Tabela de Escalas (Assignments)
 CREATE TABLE IF NOT EXISTS public.assignments (

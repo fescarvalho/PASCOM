@@ -126,7 +126,10 @@ export function EventCard({ event, currentUserId, isAdmin, sysFunctions }: Event
 
     // Calculate overall fill progress
     const totalSlots = sysFunctions.reduce((acc, f) => acc + getSlotLimit(f), 0);
-    const filledSlots = localAssignments.filter(a => sysFunctions.some(f => f.id === a.function_type)).length;
+    const filledSlots = localAssignments.filter(a => {
+        const fn = sysFunctions.find(f => f.id === a.function_type);
+        return fn ? getSlotLimit(fn) > 0 : false;
+    }).length;
     const overallPercent = totalSlots > 0 ? Math.round((filledSlots / totalSlots) * 100) : 0;
     const isFullyStaffed = filledSlots >= totalSlots && totalSlots > 0;
     const hasMySlot = localAssignments.some(a => a.user_id === currentUserId);
